@@ -6,7 +6,7 @@
 #endif
 #include <cstdint>
 #include <string.h>
-#include "ftplib.h"
+#include "ftplib.hpp"
 
 #include <string>
 #include <new>
