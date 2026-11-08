@@ -1,7 +1,7 @@
 # ftplibpp API
 
-This guide documents the public interface declared in [`ftplib.h`](../ftplib.h). The library is a C++ FTP client based on
-Thomas Pfau's ftplib. The current interface uses lowercase method names and `std::string`/`std::filesystem` values.
+This guide documents the public interface declared in [`ftplib.h`](../ftplib.h). The library is a C++ FTP client based
+on Thomas Pfau's ftplib. The current interface uses lowercase method names and `std::string`/`std::filesystem` values.
 
 ## Build Options
 
@@ -64,15 +64,15 @@ The public methods are declared in `ftplib.h`. The main groups are:
 | Server-to-server transfer       | `Fxp`                                                                                                                                                                        |
 | Explicit TLS                    | `NegotiateEncryption`, `SetDataEncryption`, `SetCallbackCertFunction`                                                                                                        |
 
-Directory listings and file transfers have overloads that use local filesystem paths, caller-provided buffers, or strings
-where declared. Buffer overloads use the supplied capacity; callers should check operation status and ensure the buffer
-is large enough for the expected data.
+Directory listings and file transfers have overloads that use local filesystem paths, caller-provided buffers, or
+strings where declared. Buffer overloads use the supplied capacity; callers should check operation status and ensure the
+buffer is large enough for the expected data.
 
 `transfermode_ascii` and `transfermode_image` select FTP ASCII and binary/image transfer modes. Transfer methods accept
 an optional offset. A nonzero offset requests a resumed transfer using FTP `REST`; support depends on the server.
-`connmode_pasv` is the default data connection mode; `connmode_port` selects active mode. `Fxp()` asks two FTP servers to
-transfer a file directly and may be rejected by either server; encrypted data transfers are not supported by its current
-implementation.
+`connmode_pasv` is the default data connection mode; `connmode_port` selects active mode. `Fxp()` asks two FTP servers
+to transfer a file directly and may be rejected by either server; encrypted data transfers are not supported by its
+current implementation.
 
 Operations return status values rather than throwing for ordinary FTP failures. The internal control-line reader throws
 `std::invalid_argument` for null buffers or handles; construction can throw `std::bad_alloc`.
@@ -113,26 +113,27 @@ exact callback signatures and argument types.
 
 ## Declaration-by-Declaration Reference
 
-The following names and signatures match `ftplib.h`. The header remains authoritative if this document and source differ.
+The following names and signatures match `ftplib.h`. The header remains authoritative if this document and source
+differ.
 
 ### Public enums
 
-| Enum value | Value / behavior |
-| --- | --- |
-| `accesstype_dir` | Open an `NLST` directory listing. |
-| `accesstype_dirverbose` | Open a `LIST -aL` listing. |
-| `accesstype_fileread` | Read a remote file with `RETR`. |
-| `accesstype_filewrite` | Write a remote file with `STOR`. |
-| `accesstype_filereadappend` | Read from an offset, appending locally or advancing a caller buffer. |
-| `accesstype_filewriteappend` | Write from an offset using `REST`. |
-| `transfermode_ascii` (`'A'`) | Text mode; helper code performs line-ending conversion. |
-| `transfermode_image` (`'I'`) | Binary/image mode; helper code transfers byte chunks. |
-| `connmode_pasv` (`1`) | Passive data connection; default. |
-| `connmode_port` | Active data connection using `PORT`. |
-| `fxpmethod_defaultfxp` (`0`) | `PASV` on destination, `PORT` on source. |
-| `fxpmethod_alternativefxp` | `PASV` on source, `PORT` on destination. |
+| Enum value                         | Value / behavior                                                           |
+|------------------------------------|----------------------------------------------------------------------------|
+| `accesstype_dir`                   | Open an `NLST` directory listing.                                          |
+| `accesstype_dirverbose`            | Open a `LIST -aL` listing.                                                 |
+| `accesstype_fileread`              | Read a remote file with `RETR`.                                            |
+| `accesstype_filewrite`             | Write a remote file with `STOR`.                                           |
+| `accesstype_filereadappend`        | Read from an offset, appending locally or advancing a caller buffer.       |
+| `accesstype_filewriteappend`       | Write from an offset using `REST`.                                         |
+| `transfermode_ascii` (`'A'`)       | Text mode; helper code performs line-ending conversion.                    |
+| `transfermode_image` (`'I'`)       | Binary/image mode; helper code transfers byte chunks.                      |
+| `connmode_pasv` (`1`)              | Passive data connection; default.                                          |
+| `connmode_port`                    | Active data connection using `PORT`.                                       |
+| `fxpmethod_defaultfxp` (`0`)       | `PASV` on destination, `PORT` on source.                                   |
+| `fxpmethod_alternativefxp`         | `PASV` on source, `PORT` on destination.                                   |
 | `dataencryption_unencrypted` (`0`) | Clear data connection (`PROT C`) with the TLS control connection retained. |
-| `dataencryption_secure` | Protected data connection (`PROT P`). |
+| `dataencryption_secure`            | Protected data connection (`PROT P`).                                      |
 
 ### Status constants
 
@@ -145,8 +146,8 @@ The following names and signatures match `ftplib.h`. The header remains authorit
 | `FTPLIB_E_NO_ANSWER`            |        `-200` | `quit()` found no active control socket.                               |
 | `FTPLIB_E_READ_FAILURE`         |        `-201` | Declared, but not used as a consistent result for read failures.       |
 
-Do not treat all methods as returning a boolean. Most command methods use `1`/`0`, `quit()` can return `-200`, `RawRead()`
-and `RawWrite()` report byte counts, and `Fxp()` has its own mixed return convention.
+Do not treat all methods as returning a boolean. Most command methods use `1`/`0`, `quit()` can return `-200`,
+`RawRead()` and `RawWrite()` report byte counts, and `Fxp()` has its own mixed return convention.
 
 ### Session API
 
@@ -182,25 +183,25 @@ validation layer; callers must supply syntactically valid, trusted values.
 
 ### Directory listing API
 
-| Declaration | Details |
-| --- | --- |
-| `int nlst(const std::filesystem::path &outputfile, const std::string &path)` | ASCII `NLST` listing written to a local file. |
-| `int nlst(void *buffer, std::size_t size, const std::string &path)` | ASCII `NLST` listing into a fixed-capacity caller buffer. |
-| `int nlst(std::string *str, const std::string &path)` | ASCII `NLST` listing appended to a string after clearing it. `str` must be non-null. |
-| `int dir(const std::filesystem::path &outputfile, const std::string &path)` | ASCII `LIST -aL` listing written to a local file. |
-| `int dir(void *buffer, std::size_t size, const std::string &path)` | ASCII `LIST -aL` listing into a fixed-capacity caller buffer. |
+| Declaration                                                                  | Details                                                                              |
+|------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| `int nlst(const std::filesystem::path &outputfile, const std::string &path)` | ASCII `NLST` listing written to a local file.                                        |
+| `int nlst(void *buffer, std::size_t size, const std::string &path)`          | ASCII `NLST` listing into a fixed-capacity caller buffer.                            |
+| `int nlst(std::string *str, const std::string &path)`                        | ASCII `NLST` listing appended to a string after clearing it. `str` must be non-null. |
+| `int dir(const std::filesystem::path &outputfile, const std::string &path)`  | ASCII `LIST -aL` listing written to a local file.                                    |
+| `int dir(void *buffer, std::size_t size, const std::string &path)`           | ASCII `LIST -aL` listing into a fixed-capacity caller buffer.                        |
 
 For `nlst()` and `dir()`, an empty remote path omits the command's path argument. The buffer overloads do not return a
 byte count or grow the buffer. Listing format is controlled by the remote server.
 
 ### File-transfer API
 
-| Declaration | Details |
-| --- | --- |
-| `int get(const std::filesystem::path &outputfile, const std::string &path, transfermode mode, off64_t offset = 0)` | Downloads to a local file. Offset zero opens/truncates the output; nonzero asks the server for `REST` and appends locally. |
-| `int get(void *buffer, std::size_t size, const std::string &path, transfermode mode, off64_t offset = 0)` | Downloads into fixed memory. For nonzero offset, `size` is treated as total capacity and the buffer pointer advances by the offset. No transferred count is returned. |
-| `int put(const std::filesystem::path &inputfile, const std::string &path, transfermode mode, off64_t offset = 0)` | Uploads a local file. Nonzero offset sends `REST` and seeks the local input to that offset. |
-| `int put(void *buffer, std::size_t size, const std::string &path, transfermode mode, off64_t offset = 0)` | Uploads fixed memory. Nonzero offset advances the input pointer and sends `REST` for the remote side. |
+| Declaration                                                                                                        | Details                                                                                                                                                               |
+|--------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `int get(const std::filesystem::path &outputfile, const std::string &path, transfermode mode, off64_t offset = 0)` | Downloads to a local file. Offset zero opens/truncates the output; nonzero asks the server for `REST` and appends locally.                                            |
+| `int get(void *buffer, std::size_t size, const std::string &path, transfermode mode, off64_t offset = 0)`          | Downloads into fixed memory. For nonzero offset, `size` is treated as total capacity and the buffer pointer advances by the offset. No transferred count is returned. |
+| `int put(const std::filesystem::path &inputfile, const std::string &path, transfermode mode, off64_t offset = 0)`  | Uploads a local file. Nonzero offset sends `REST` and seeks the local input to that offset.                                                                           |
+| `int put(void *buffer, std::size_t size, const std::string &path, transfermode mode, off64_t offset = 0)`          | Uploads fixed memory. Nonzero offset advances the input pointer and sends `REST` for the remote side.                                                                 |
 
 `mode` must be `transfermode_ascii` or `transfermode_image`. Restart support depends on the server. Buffer callers
 provide valid memory for the full capacity; the library does not return the final byte count. The current high-level
@@ -211,51 +212,56 @@ comes from the shared file-transfer helper; it is not a separate public overload
 
 ### Callback API
 
-| Typedef and setter | Details |
-| --- | --- |
-| `FtpCallbackIdle = int (*)(void *arg)`; `void SetCallbackIdleFunction(FtpCallbackIdle pointer)` | Configures the callback used during readiness waits. Returning `FTPLIB_E_NONE` continues waiting; another value exits the wait. |
-| `FtpCallbackLog = void (*)(const char *str, void *arg, bool out)`; `void SetCallbackLogFunction(FtpCallbackLog pointer)` | Receives control text. `out == false` means outgoing and `out == true` incoming. Outgoing `PASS` may contain credentials. |
-| `FtpCallbackXfer = int (*)(off64_t xfered, void *arg)`; `void SetCallbackXferFunction(FtpCallbackXfer pointer)` | Receives cumulative transfer bytes when enabled by a nonzero threshold. Returning zero stops the helper. |
-| `void SetCallbackArg(void *arg)` | Sets the single opaque pointer passed to all configured callbacks. Keep the pointed-to object alive while callbacks may run. |
-| `void SetCallbackBytes(off64_t bytes)` | Sets the transfer threshold; callback fires when the interval counter is strictly greater than this value. Zero disables it. |
-| `void SetCallbackIdletime(int time)` | Sets `select()` timeout in milliseconds. Zero means immediate poll; data handles only copy the idle callback when this timeout is nonzero. |
+| Typedef and setter                                                                                                       | Details                                                                                                                                    |
+|--------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| `FtpCallbackIdle = int (*)(void *arg)`; `void SetCallbackIdleFunction(FtpCallbackIdle pointer)`                          | Configures the callback used during readiness waits. Returning `FTPLIB_E_NONE` continues waiting; another value exits the wait.            |
+| `FtpCallbackLog = void (*)(const char *str, void *arg, bool out)`; `void SetCallbackLogFunction(FtpCallbackLog pointer)` | Receives control text. `out == false` means outgoing and `out == true` incoming. Outgoing `PASS` may contain credentials.                  |
+| `FtpCallbackXfer = int (*)(off64_t xfered, void *arg)`; `void SetCallbackXferFunction(FtpCallbackXfer pointer)`          | Receives cumulative transfer bytes when enabled by a nonzero threshold. Returning zero stops the helper.                                   |
+| `void SetCallbackArg(void *arg)`                                                                                         | Sets the single opaque pointer passed to all configured callbacks. Keep the pointed-to object alive while callbacks may run.               |
+| `void SetCallbackBytes(off64_t bytes)`                                                                                   | Sets the transfer threshold; callback fires when the interval counter is strictly greater than this value. Zero disables it.               |
+| `void SetCallbackIdletime(int time)`                                                                                     | Sets `select()` timeout in milliseconds. Zero means immediate poll; data handles only copy the idle callback when this timeout is nonzero. |
 
-Callbacks execute synchronously within the calling operation. Callback functions should avoid blocking and re-entering the
-same `ftplib` object.
+Callbacks execute synchronously within the calling operation. Callback functions should avoid blocking and re-entering
+the same `ftplib` object.
 
 ### Data-connection API
 
-| Declaration | Details |
-| --- | --- |
-| `void SetConnmode(connmode mode)` | Selects passive (default) or active data setup; setter does not validate the enum. |
-| `void SetCorrectPasv()` | Replaces the IPv4 PASV response address with the peer address of the control socket. |
-| `void UnsetCorrectPasv()` | Disables that PASV address correction. |
+| Declaration                       | Details                                                                              |
+|-----------------------------------|--------------------------------------------------------------------------------------|
+| `void SetConnmode(connmode mode)` | Selects passive (default) or active data setup; setter does not validate the enum.   |
+| `void SetCorrectPasv()`           | Replaces the IPv4 PASV response address with the peer address of the control socket. |
+| `void UnsetCorrectPasv()`         | Disables that PASV address correction.                                               |
 
 The implementation uses classic `PASV` and `PORT`; EPSV/EPRT and IPv6 data connections are not present.
 
 ### Raw data API
 
-| Declaration | Details |
-| --- | --- |
-| `ftphandle_t RawOpen(const std::filesystem::path &path, accesstype type, transfermode mode)` | Creates a raw data operation and returns its handle; returns null on setup failure. |
-| `int RawRead(void *buf, int max, ftphandle_t handle)` | Reads up to `max` bytes. Returns a count; zero may mean EOF, error, or callback stop. |
-| `int RawWrite(const void *buf, int len, ftphandle_t handle)` | Writes up to `len` bytes and returns the reported count; callers must handle partial writes. |
-| `int RawClose(ftphandle_t handle)` | Closes and frees the data handle; reads final transfer response when linked to a control handle. |
+| Declaration                                                                                  | Details                                                                                          |
+|----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| `ftphandle_t RawOpen(const std::filesystem::path &path, accesstype type, transfermode mode)` | Creates a raw data operation and returns its handle; returns null on setup failure.              |
+| `int RawRead(void *buf, int max, ftphandle_t handle)`                                        | Reads up to `max` bytes. Returns a count; zero may mean EOF, error, or callback stop.            |
+| `int RawWrite(const void *buf, int len, ftphandle_t handle)`                                 | Writes up to `len` bytes and returns the reported count; callers must handle partial writes.     |
+| `int RawClose(ftphandle_t handle)`                                                           | Closes and frees the data handle; reads final transfer response when linked to a control handle. |
 
-Always close successful raw handles. `ftphandle` is declared publicly, but its fields are implementation-owned and not
-a stable API for mutation.
+Always close successful raw handles. `ftphandle` is declared publicly, but its fields are implementation-owned and not a
+stable API for mutation.
 
 ### TLS API
 
-| Declaration | Details |
-| --- | --- |
-| `int NegotiateEncryption()` | Sends `AUTH TLS` and performs an OpenSSL handshake on the control connection. Call after `connect()` and before `login()`. |
-| `int SetDataEncryption(dataencryption enc)` | Sends `PBSZ 0`, then `PROT P` or `PROT C`; requires TLS control negotiation. |
-| `void SetCallbackCertFunction(FtpCallbackCert pointer)` | Registers a post-handshake peer-certificate callback. `false` rejects the session. No verification occurs by default. |
+| Declaration                                             | Details                                                                                                                    |
+|---------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| `int NegotiateEncryption()`                             | Sends `AUTH TLS` and performs an OpenSSL handshake on the control connection. Call after `connect()` and before `login()`. |
+| `int SetDataEncryption(dataencryption enc)`             | Sends `PBSZ 0`, then `PROT P` or `PROT C`; requires TLS control negotiation.                                               |
+| `void SetCallbackCertFunction(FtpCallbackCert pointer)` | Registers a post-handshake peer-certificate callback. `false` rejects the session. No verification occurs by default.      |
 
 With `NOSSL`, `NegotiateEncryption()` and `SetDataEncryption()` return `FTPLIB_E_SSL_NOT_SUPPORTED`; the certificate
 setter is a no-op.
 
 ### FXP API
 
-`static int Fxp(ftplib *src, ftplib *dst, const std::string &pathSrc, const std::string &pathDst, transfermode mode, fxpmethod method)` performs a server-to-server transfer between two already connected and authenticated sessions. The default method asks `dst` for `PASV` and sends `PORT` to `src`; the alternative reverses the roles. It returns `-1` for selected setup failures, `0` for transfer failure, and a truthy response-derived result on success. Server policy and network topology may reject FXP. Null session pointers are not checked, and TLS data channels are not implemented for FXP.
+`static int Fxp(ftplib *src, ftplib *dst, const std::string &pathSrc, const std::string &pathDst, transfermode mode,
+fxpmethod method)` performs a server-to-server transfer between two already connected and authenticated sessions. The
+default method asks `dst` for `PASV` and sends `PORT` to `src`; the alternative reverses the roles. It returns `-1` for
+selected setup failures, `0` for transfer failure, and a truthy response-derived result on success. Server policy and
+network topology may reject FXP. Null session pointers are not checked, and TLS data channels are not implemented for
+FXP.
