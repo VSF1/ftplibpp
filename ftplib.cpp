@@ -198,14 +198,14 @@ ftplib::ftplib() {
     }
 #endif
 
-    this->m_handle = static_cast<ftphandle *>(std::calloc(1, sizeof(ftphandle)));
+    this->m_handle = new (std::nothrow) ftphandle();
     if (this->m_handle == nullptr) {
         throw std::bad_alloc();
     }
 
     this->m_handle->buf = static_cast<char *>(std::malloc(FTPLIB_BUFSIZ));
     if (this->m_handle->buf == nullptr) {
-        std::free(this->m_handle);
+        delete this->m_handle;
         this->m_handle = nullptr;
         throw std::bad_alloc();
     }
@@ -225,17 +225,7 @@ ftplib::~ftplib() {
             std::free(this->m_handle->buf);
             this->m_handle->buf = nullptr;
         }
-        // since the handle is a struct we must clear class members before calling free
-        if (!m_handle->response.empty()) {
-            m_handle->response.clear();
-            m_handle->response.shrink_to_fit();
-        }
-        if (!m_handle->errormsg.empty()) {
-            m_handle->errormsg.clear();
-            m_handle->errormsg.shrink_to_fit();
-        }
-
-        std::free(this->m_handle);
+        delete this->m_handle;
         this->m_handle = nullptr;
     }
 }
@@ -876,8 +866,8 @@ int ftplib::FtpOpenPort(ftphandle_t hctrl, ftphandle_t *hdata, transfermode mode
             }
         }
 
-    if ((ctrl = static_cast<ftphandle *>(std::calloc(1, sizeof(ftphandle)))) == nullptr) {
-        perror("calloc");
+    if ((ctrl = new (std::nothrow) ftphandle()) == nullptr) {
+        perror("new");
         net_close(sdata);
         return (-1);
     }
@@ -885,7 +875,7 @@ int ftplib::FtpOpenPort(ftphandle_t hctrl, ftphandle_t *hdata, transfermode mode
     if ((mode == 'A') && ((ctrl->buf = static_cast<char*>(std::malloc(FTPLIB_BUFSIZ))) == nullptr)) {
         perror("calloc");
         net_close(sdata);
-        std::free(ctrl);
+        delete ctrl;
         return -1;
     }
 
@@ -1029,8 +1019,8 @@ int ftplib::FtpOpenPasv(ftphandle_t hctrl, ftphandle_t *hdata, transfermode mode
         return (-1);
     }
 
-    if ((ctrl = static_cast<ftphandle*>(std::calloc(1, sizeof(ftphandle)))) == nullptr) {
-        perror("calloc");
+    if ((ctrl = new (std::nothrow) ftphandle()) == nullptr) {
+        perror("new");
         net_close(sdata);
         return (-1);
     }
@@ -1038,7 +1028,7 @@ int ftplib::FtpOpenPasv(ftphandle_t hctrl, ftphandle_t *hdata, transfermode mode
     if ((mode == 'A') && ((ctrl->buf = static_cast<char*>(std::malloc(FTPLIB_BUFSIZ))) == nullptr)) {
         perror("calloc");
         net_close(sdata);
-        std::free(ctrl);
+        delete ctrl;
         return (-1);
     }
 
@@ -1090,7 +1080,7 @@ int ftplib::FtpClose(ftphandle_t hdata) {
         hdata->ssl = nullptr;
     }
 #endif
-    std::free(hdata);
+    delete hdata;
     if (ctrl != nullptr) {
         return this->read_resp('2', ctrl);
     }
