@@ -4,7 +4,6 @@
 #define _LARGEFILE_SOURCE
 #define _LARGEFILE64_SOURCE
 #endif
-#include <new>
 #include <cstdint>
 #include <string.h>
 #include "ftplib.hpp"
